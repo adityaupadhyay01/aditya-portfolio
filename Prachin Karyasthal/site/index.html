@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aditya Upadhyay · Portfolio OS</title>
+    <meta name="description" content="An interactive 3D desk with a retro computer showing Aditya Upadhyay's GitHub portfolio." />
+    <meta property="og:title" content="Aditya Upadhyay · Portfolio OS" />
+    <meta property="og:description" content="An interactive 3D desk with a retro computer showing a GitHub portfolio." />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- 3D layers: CSS3D (live screen) sits underneath, WebGL on top with a transparent hole over the monitor glass -->
+    <div id="css"></div>
+    <div id="webgl"></div>
+
+    <!-- Top-left info panel -->
+    <aside id="hud" class="hud" hidden>
+      <div class="hud-name" data-name>…</div>
+      <div class="hud-bio" data-bio></div>
+      <div class="hud-row">
+        <div class="hud-clock" data-clock>--:--:--</div>
+        <button class="hud-btn" type="button" data-mute aria-label="Mute sound" title="Sound on/off">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" /><path class="wave" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c1.9 1.6 1.9 6.4 0 8" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="square" /><path class="cross" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.6" /></svg>
+        </button>
+        <button class="hud-btn" type="button" data-freecam aria-label="Free camera" title="Free camera (drag to orbit)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="9" height="7" fill="currentColor" /><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="currentColor" /></svg>
+        </button>
+      </div>
+    </aside>
+
+    <div id="hint" class="hint" hidden>Click anywhere to sit down</div>
+    <div id="screen-hint" class="hint hint-small" hidden>Press Esc, click Back, or move the mouse off the screen to step back</div>
+    <button id="leave-screen" class="leave-btn" type="button" hidden><span data-leave-label>&larr; Back to desk</span> <kbd>Esc</kbd></button>
+
+    <!-- BIOS-style boot / loading screen -->
+    <section id="bios" class="bios" aria-live="polite">
+      <div class="bios-log" data-log></div>
+      <div class="bios-box" data-box hidden>
+        <p>Aditya's Portfolio OS</p>
+        <p>Click start to begin<span class="caret">_</span></p>
+        <button type="button" class="bios-start" data-start>START</button>
+      </div>
+    </section>
+
+    <!-- Phones get the live computer screen full-size instead of the 3D desk -->
+    <iframe id="mobile-screen" title="Portfolio OS" hidden></iframe>
+
+    <noscript><p style="color:#fff;padding:24px;font-family:monospace">This portfolio needs JavaScript.</p></noscript>
+  </body>
+</html>
