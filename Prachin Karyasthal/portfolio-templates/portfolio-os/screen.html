@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitSkins Portfolio OS</title>
+    <style>
+      :root {
+        --desktop: #142336;
+        --desktop-deep: #09121e;
+        --panel: #f1f4f7;
+        --panel-soft: #e4e9ee;
+        --ink: #1e2d3d;
+        --muted: #64768a;
+        --blue: #3184c6;
+        --blue-dark: #1c4e7a;
+        --green: #39a66d;
+        --yellow: #e6b84e;
+        --shadow: rgba(0, 0, 0, 0.42);
+      }
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--desktop-deep);
+        color: var(--ink);
+        font: 13px/1.45 Arial, Helvetica, sans-serif;
+      }
+      button, a { font: inherit; }
+      button { cursor: pointer; }
+      .screen-loading {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: #a9c1d8;
+        background: radial-gradient(circle at 50% 40%, #244d70, var(--desktop-deep) 68%);
+        font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .screen-loading strong { color: #7dc5f5; }
+      .screen-error {
+        max-width: 420px;
+        padding: 20px;
+        border: 1px solid #b8696f;
+        border-radius: 8px;
+        background: #24151b;
+        color: #ffc4c7;
+        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .os-desktop {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        min-width: 660px;
+        min-height: 520px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 74% 28%, rgba(78, 149, 201, 0.32), transparent 27%),
+          radial-gradient(circle at 15% 80%, rgba(37, 110, 101, 0.2), transparent 30%),
+          linear-gradient(135deg, var(--desktop), var(--desktop-deep));
+      }
+      .os-desktop::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.15;
+        background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+        background-size: 28px 28px;
+        pointer-events: none;
+      }
+      .os-glow {
+        position: absolute;
+        left: 12%;
+        bottom: 14%;
+        width: 42%;
+        height: 35%;
+        border-radius: 50%;
+        background: rgba(44, 166, 135, 0.12);
+        filter: blur(50px);
+        pointer-events: none;
+      }
+      .os-shortcuts {
+        position: absolute;
+        z-index: 2;
+        top: 24px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 78px;
+      }
+      .desktop-shortcut {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 4px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        color: #dce9f4;
+        background: transparent;
+        text-align: center;
+      }
+      .desktop-shortcut:hover, .desktop-shortcut:focus-visible { border-color: rgba(174, 221, 251, .65); background: rgba(24, 63, 91, .68); outline: none; }
+      .shortcut-icon {
+        display: grid;
+        place-items: center;
+        width: 37px;
+        height: 37px;
+        border: 1px solid #83b8d7;
+        border-radius: 5px;
+        background: linear-gradient(#315a75, #1b3349);
+        color: #e9f7ff;
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.07), 0 5px 12px rgba(0,0,0,.25);
+        font: 700 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .desktop-shortcut small { font-size: 10px; text-shadow: 0 1px 2px #000; }
+      .os-window {
+        position: absolute;
+        z-index: 20;
+        top: 50%;
+        left: 50%;
+        width: min(86vw, 1120px);
+        height: min(82vh, 770px);
+        min-width: 570px;
+        min-height: 390px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 2px solid #24313e;
+        border-radius: 5px;
+        background: var(--panel);
+        box-shadow: 12px 14px 0 rgba(0,0,0,.28), 0 25px 70px var(--shadow);
+      }
+      .os-window.is-maximized { inset: 0; width: 100%; height: calc(100% - 34px); min-width: 0; min-height: 0; transform: none; border-radius: 0; }
+      .os-window.is-hidden { display: none; }
+      .window-titlebar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        padding: 4px 6px 4px 9px;
+        border-bottom: 1px solid #253646;
+        background: linear-gradient(#f7f8fa, #d6dde4);
+        color: #293e52;
+        user-select: none;
+      }
+      .window-titlebar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+      .window-icon { display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid #5b89a8; border-radius: 3px; background: #d7eaf5; color: #246086; font: 700 8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .window-controls { display: flex; gap: 4px; margin-left: auto; }
+      .window-control { width: 22px; height: 20px; padding: 0; border: 1px solid #8b9aa7; border-radius: 3px; background: #edf1f4; color: #294052; line-height: 17px; }
+      .window-control:hover { background: #c7d9e5; }
+      .window-control.close:hover { border-color: #a44449; background: #e9a8a7; }
+      .window-content { flex: 1; min-height: 0; overflow: auto; background: #f3f5f7; }
+      .window-status { display: flex; justify-content: space-between; gap: 8px; min-height: 23px; padding: 3px 8px; border-top: 1px solid #a8b5bf; background: #dce2e7; color: #5c6d7a; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .showcase-layout { display: grid; grid-template-columns: 166px minmax(0, 1fr); min-height: 100%; }
+      .showcase-nav { padding: 14px 10px; border-right: 1px solid #bdc9d2; background: linear-gradient(180deg, #e3e9ee, #ccd7df); }
+      .showcase-nav h2 { margin: 0 0 14px; color: #27425a; font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .09em; text-transform: uppercase; }
+      .showcase-nav button { display: block; width: 100%; margin: 5px 0; padding: 9px 8px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #40586a; text-align: left; font-size: 12px; }
+      .showcase-nav button:hover, .showcase-nav button.active { border-color: #76a8c6; background: #f4f8fb; color: #1e5e8a; box-shadow: 2px 2px 0 rgba(56, 94, 120, .13); }
+      .showcase-nav .nav-mark { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 7px; border: 1px solid #7ca8bf; border-radius: 3px; background: #d6eaf4; color: #2e7198; font: 700 8px ui-monospace, SFMono-Regular, Menlo, monospace; vertical-align: middle; }
+      .showcase-page { min-width: 0; padding: 22px 25px 30px; background: #f8f9fa; }
+      .showcase-kicker { margin: 0 0 6px; color: #397fa8; font: 700 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+      .showcase-page h1 { margin: 0; color: #20364a; font-size: clamp(26px, 4vw, 48px); line-height: 1; letter-spacing: -.055em; }
+      .showcase-page h2 { margin: 0; color: #27455d; font-size: 22px; }
+      .showcase-page h3 { margin: 0; color: #2c5069; font-size: 14px; }
+      .showcase-page p { color: #617383; line-height: 1.55; }
+      .showcase-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #c8d2da; }
+      .showcase-avatar { width: 80px; height: 80px; padding: 3px; border: 2px solid #4d91b9; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(54, 90, 117, .18); }
+      .showcase-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+      .showcase-role { margin: 7px 0 0; color: #577184; }
+      .showcase-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+      .showcase-meta span, .tag { padding: 4px 7px; border: 1px solid #a9c4d5; border-radius: 3px; background: #eef6fa; color: #376984; font-size: 10px; }
+      .availability { min-width: 150px; padding: 11px; border: 1px solid #9cc9ad; border-radius: 4px; background: #edf8f0; color: #31734d; font-size: 11px; }
+      .availability strong, .availability small { display: block; }
+      .availability small { margin-top: 4px; color: #69927a; }
+      .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 17px 0; }
+      .metric { padding: 11px; border: 1px solid #c0ccd5; border-radius: 4px; background: #fff; box-shadow: 2px 3px 0 rgba(68, 92, 108, .08); }
+      .metric span, .metric small { display: block; color: #748593; font-size: 10px; }
+      .metric strong { display: block; margin: 5px 0 1px; color: #28587a; font: 700 21px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .content-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .content-card { padding: 14px; border: 1px solid #c2ced6; border-radius: 4px; background: #fff; box-shadow: 2px 3px 0 rgba(68, 92, 108, .06); }
+      .content-card.full { grid-column: 1 / -1; }
+      .content-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #d6dfe5; }
+      .content-card header span { color: #4f91b6; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; }
+      .terminal { margin-top: 10px; padding: 10px; border-radius: 3px; background: #172735; color: #d6e9f3; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .terminal b { color: #80d5a1; }
+      .contribution-grid { display: grid; grid-template-rows: repeat(7, 9px); grid-auto-flow: column; grid-auto-columns: 9px; gap: 3px; min-height: 81px; overflow: hidden; }
+      .contribution-grid i { display: block; border-radius: 2px; background: #d9e2e8; }
+      .contribution-grid i[data-level='1'] { background: #b5d9c4; }
+      .contribution-grid i[data-level='2'] { background: #71ba91; }
+      .contribution-grid i[data-level='3'] { background: #399b6a; }
+      .contribution-grid i[data-level='4'] { background: #1f704e; box-shadow: 0 0 5px rgba(39, 145, 97, .32); }
+      .grid-caption { display: flex; justify-content: space-between; margin-top: 7px; color: #82919c; font-size: 10px; }
+      .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      .project-card { display: block; padding: 11px; border: 1px solid #b9cbd6; border-radius: 4px; background: linear-gradient(135deg, #fafdff, #eaf1f5); color: inherit; text-decoration: none; }
+      .project-card:hover { border-color: #4a93bc; box-shadow: 0 3px 12px rgba(50, 102, 134, .14); transform: translateY(-1px); }
+      .project-card strong { display: block; color: #245b7d; font-size: 13px; }
+      .project-card p { margin: 7px 0 12px; font-size: 11px; }
+      .project-footer { display: flex; justify-content: space-between; gap: 8px; color: #758793; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .language-row { margin-top: 10px; }
+      .language-label { display: flex; justify-content: space-between; color: #456276; font-size: 11px; }
+      .language-track { height: 6px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #d9e2e8; }
+      .language-track i { display: block; height: 100%; border-radius: inherit; }
+      .contact-box { padding: 17px; border: 1px dashed #9ab7c8; background: #eef6f9; color: #557385; }
+      .contact-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+      .contact-links a { padding: 7px 10px; border: 1px solid #81aac0; border-radius: 3px; background: #fff; color: #2f7195; text-decoration: none; font-size: 11px; }
+      .contact-links a:hover { background: #dceef6; }
+      .os-taskbar { position: absolute; z-index: 200; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 7px; height: 34px; padding: 3px 6px; border-top: 2px solid #233644; background: linear-gradient(#d7e0e5, #aab8c1); color: #263b4b; box-shadow: 0 -4px 12px rgba(0,0,0,.2); }
+      .start-button, .task-button { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid #8294a0; border-radius: 3px; background: linear-gradient(#f3f6f7, #c4d0d7); color: #2a4356; font-size: 11px; }
+      .start-button:hover, .task-button:hover, .task-button.active { background: #e9f4f8; border-color: #4d8bae; }
+      .start-mark { display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid #4381a0; background: #cce4ef; font: 700 8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .task-tabs { display: flex; flex: 1; gap: 5px; min-width: 0; }
+      .task-button { max-width: 190px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .task-clock { margin-left: auto; padding: 0 7px; color: #425866; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .start-menu { position: absolute; z-index: 300; bottom: 32px; left: 6px; display: none; width: 235px; border: 2px solid #516675; background: #e4ebef; box-shadow: 7px 8px 0 rgba(0,0,0,.28); }
+      .start-menu.open { display: flex; }
+      .start-brand { display: grid; place-items: center; width: 34px; padding: 8px 5px; background: #2a475a; color: #e3f0f7; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; writing-mode: vertical-rl; transform: rotate(180deg); }
+      .start-items { flex: 1; padding: 8px; }
+      .start-items button { display: block; width: 100%; padding: 8px; border: 0; background: transparent; color: #355266; text-align: left; }
+      .start-items button:hover { background: #c8e0eb; }
+      .reboot { position: absolute; z-index: 500; inset: 0; display: grid; place-items: center; background: #0a1119; color: #7fc9ed; font: 16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @media (max-width: 820px) {
+        .os-shortcuts { top: 10px; left: 8px; width: auto; flex-direction: row; }
+        .os-window { top: 48%; width: calc(100% - 26px); height: calc(100% - 95px); min-width: 0; }
+        .showcase-layout { grid-template-columns: 118px minmax(0, 1fr); }
+        .showcase-page { padding: 16px; }
+        .showcase-hero { grid-template-columns: auto minmax(0, 1fr); }
+        .availability { grid-column: 1 / -1; }
+        .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .content-grid, .project-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 620px) {
+        .os-desktop { min-width: 0; min-height: 0; }
+        .os-shortcuts { display: none; }
+        .showcase-layout { grid-template-columns: 1fr; }
+        .showcase-nav { display: flex; gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #bdc9d2; }
+        .showcase-nav h2 { display: none; }
+        .showcase-nav button { min-width: max-content; }
+        .showcase-page { padding: 13px; }
+        .showcase-hero { grid-template-columns: 1fr; }
+        .showcase-avatar { width: 64px; height: 64px; }
+      }
+
+      /* GitSkins reference-style recreation of the original portfolio OS. */
+      body {
+        background: #187f86;
+        color: #111;
+        font-family: "Times New Roman", Times, serif;
+      }
+      .screen-loading {
+        color: #fff;
+        background: #197f85;
+        font-family: "Courier New", monospace;
+      }
+      .screen-loading strong { color: #fff; }
+      .screen-error {
+        border-radius: 0;
+        border: 2px solid #222;
+        background: #fff;
+        color: #111;
+        font-family: "Courier New", monospace;
+      }
+      .os-desktop {
+        min-width: 480px;
+        min-height: 420px;
+        background:
+          radial-gradient(circle at 60% 35%, rgba(202, 246, 229, .27), transparent 26%),
+          radial-gradient(circle at 18% 78%, rgba(5, 83, 91, .3), transparent 34%),
+          linear-gradient(135deg, #2a9ca0 0%, #16818a 52%, #0b6673 100%);
+      }
+      .os-desktop::before {
+        opacity: .12;
+        background-image:
+          linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px);
+        background-size: 6px 6px;
+        mix-blend-mode: soft-light;
+      }
+      .os-glow { display: none; }
+      .os-shortcuts {
+        top: 12px;
+        left: 8px;
+        width: 92px;
+        gap: 7px;
+      }
+      .desktop-shortcut {
+        gap: 3px;
+        padding: 3px 2px;
+        border-radius: 0;
+        color: #fff;
+        text-shadow: 1px 1px #14545b;
+      }
+      .desktop-shortcut:hover,
+      .desktop-shortcut:focus-visible {
+        border-color: #fff;
+        background: rgba(14, 74, 83, .48);
+      }
+      .shortcut-icon {
+        width: 38px;
+        height: 38px;
+        border: 2px outset #e9ffff;
+        border-radius: 0;
+        background: linear-gradient(135deg, #dffcff, #6cc6cf 45%, #176773);
+        color: #123b43;
+        box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+        font-family: Arial, sans-serif;
+      }
+      .desktop-shortcut small {
+        max-width: 90px;
+        font-size: 11px;
+        line-height: 1.05;
+        text-shadow: 1px 1px #14545b;
+      }
+      .os-window {
+        width: min(88vw, 1060px);
+        height: min(84vh, 720px);
+        min-width: 500px;
+        min-height: 360px;
+        border: 3px solid #565656;
+        border-radius: 0;
+        background: #c0c0c0;
+        box-shadow: 10px 12px 0 rgba(0,0,0,.32), 0 20px 50px rgba(0,0,0,.24);
+      }
+      .os-window.is-maximized { border-radius: 0; }
+      .window-titlebar {
+        min-height: 29px;
+        padding: 2px 3px 2px 5px;
+        border-bottom: 2px solid #fff;
+        background: linear-gradient(90deg, #242780, #6862c2 62%, #393b94);
+        color: #fff;
+        font-family: Arial, sans-serif;
+      }
+      .window-titlebar strong { font-size: 12px; }
+      .window-icon {
+        width: 19px;
+        height: 19px;
+        border: 1px solid #fff;
+        border-radius: 0;
+        background: #5c65c3;
+        color: #fff;
+      }
+      .window-controls { gap: 2px; }
+      .window-control {
+        width: 21px;
+        height: 20px;
+        border: 2px outset #f0f0f0;
+        border-radius: 0;
+        background: #c0c0c0;
+        color: #111;
+        font: 700 14px/14px Arial, sans-serif;
+      }
+      .window-control:hover { background: #fff; }
+      .window-control.close:hover { border-color: #f0f0f0; background: #fff; }
+      .window-content {
+        background: #c0c0c0;
+        scrollbar-color: #808080 #c0c0c0;
+      }
+      .window-status {
+        min-height: 24px;
+        padding: 2px 4px;
+        border-top: 2px solid #808080;
+        background: #c0c0c0;
+        color: #111;
+        font: 11px "Courier New", monospace;
+      }
+      .showcase-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+        min-height: 100%;
+        background: #fff;
+      }
+      .showcase-layout.home-layout { grid-template-columns: 1fr; }
+      .showcase-layout.home-layout .showcase-nav { display: none; }
+      .showcase-layout.home-layout .showcase-page { padding: 0; }
+      .showcase-nav {
+        padding: 32px 25px;
+        border-right: 1px solid #aaa;
+        background: #fff;
+      }
+      .showcase-nav h2 {
+        margin: 0 0 38px;
+        color: #222;
+        font: 700 24px/1.02 Georgia, "Times New Roman", serif;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .showcase-nav button {
+        position: relative;
+        margin: 0 0 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #0000a8;
+        text-align: left;
+        text-decoration: underline;
+        font: 700 17px/1.15 "Times New Roman", Times, serif;
+      }
+      .showcase-nav button::before {
+        content: "";
+        display: inline-block;
+        width: 0;
+        margin-right: 0;
+      }
+      .showcase-nav button.active::before {
+        content: "•";
+        width: 13px;
+        color: #222;
+      }
+      .showcase-nav button:hover,
+      .showcase-nav button.active {
+        border: 0;
+        background: transparent;
+        color: #0000a8;
+        box-shadow: none;
+      }
+      .showcase-nav .nav-mark { display: none; }
+      .showcase-page {
+        min-height: 100%;
+        padding: 32px 34px 44px;
+        background: #fff;
+        color: #111;
+        font-family: "Times New Roman", Times, serif;
+      }
+      .showcase-kicker {
+        margin: 0 0 12px;
+        color: #555;
+        font: 12px "Courier New", monospace;
+        letter-spacing: .03em;
+        text-transform: none;
+      }
+      .showcase-page h1 {
+        margin: 0;
+        color: #111;
+        font: 700 clamp(30px, 5vw, 62px)/.98 Georgia, "Times New Roman", serif;
+        letter-spacing: -.03em;
+      }
+      .showcase-page h2 {
+        margin: 0;
+        color: #111;
+        font: 700 30px/1.05 Georgia, "Times New Roman", serif;
+      }
+      .showcase-page h3 {
+        margin: 0;
+        color: #111;
+        font: 700 21px/1.1 Georgia, "Times New Roman", serif;
+      }
+      .showcase-page p {
+        color: #111;
+        font: 17px/1.45 "Times New Roman", Times, serif;
+      }
+      .classic-home {
+        display: flex;
+        min-height: 100%;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 40px 20px 70px;
+        text-align: center;
+      }
+      .classic-home h1 { font-size: clamp(38px, 7vw, 74px); }
+      .classic-home-avatar {
+        width: clamp(92px, 13vw, 142px);
+        height: clamp(92px, 13vw, 142px);
+        margin-bottom: 24px;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 2px #24313e, 7px 7px 0 rgba(36,49,62,.2);
+      }
+      .classic-home h2 {
+        margin-top: 18px;
+        font-size: clamp(22px, 3vw, 34px);
+      }
+      .classic-home-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 26px;
+        margin-top: 64px;
+      }
+      .classic-home-links button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #0000a8;
+        cursor: pointer;
+        font: 700 18px "Times New Roman", Times, serif;
+        text-decoration: underline;
+      }
+      .classic-home-links button:hover { color: #5f1aa1; }
+      .classic-document { max-width: 900px; }
+      .classic-document > h1 { margin-bottom: 7px; }
+      .classic-document > h3 { margin-bottom: 28px; }
+      .text-block { margin-top: 24px; max-width: 850px; }
+      .text-block p { margin: 0 0 22px; }
+      .resume-callout {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 24px 0;
+        padding: 12px 15px;
+        border-top: 1px solid #555;
+        border-bottom: 1px solid #555;
+      }
+      .resume-callout strong { font: 700 20px Georgia, "Times New Roman", serif; }
+      .resume-callout a,
+      .classic-document a { color: #0000a8; text-decoration: underline; }
+      .experience-entry {
+        margin: 24px 0;
+        padding: 12px 0 4px;
+        border-top: 1px solid #777;
+      }
+      .experience-entry strong,
+      .experience-entry span { display: block; }
+      .experience-entry strong { font: 700 21px Georgia, "Times New Roman", serif; }
+      .experience-entry span { margin-top: 6px; color: #333; font-size: 16px; }
+      .experience-entry p { margin-top: 12px; }
+      .classic-app .terminal { max-width: 640px; }
+      .skills-list { max-width: 760px; margin-top: 24px; }
+      .skills-list .language-row { margin-top: 18px; }
+      .skills-list .language-label { font-size: 16px; }
+      .skills-list .language-track { height: 12px; border: 1px solid #777; }
+      .skills-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        margin-top: 28px;
+      }
+      .skills-summary .metric { min-height: 84px; }
+      .theme-choice {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+      }
+      .theme-dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 1px solid #222;
+      }
+      .theme-dot.aqua { background: #16818a; }
+      .theme-dot.lavender { background: #7260bb; }
+      .theme-dot.slate { background: #35526a; }
+      .os-desktop[data-theme="lavender"] {
+        background:
+          radial-gradient(circle at 60% 35%, rgba(247, 221, 255, .28), transparent 26%),
+          radial-gradient(circle at 18% 78%, rgba(76, 43, 119, .3), transparent 34%),
+          linear-gradient(135deg, #9b84c5 0%, #725cae 52%, #4a3c83 100%);
+      }
+      .os-desktop[data-theme="lavender"] .window-titlebar { background: linear-gradient(90deg, #4b2e83, #8c6ad1 62%, #60449d); }
+      .os-desktop[data-theme="lavender"] .start-brand { background: #4b2e83; }
+      .os-desktop[data-theme="slate"] {
+        background:
+          radial-gradient(circle at 60% 35%, rgba(188, 224, 255, .23), transparent 26%),
+          radial-gradient(circle at 18% 78%, rgba(24, 53, 75, .34), transparent 34%),
+          linear-gradient(135deg, #567b96 0%, #355b76 52%, #253e56 100%);
+      }
+      .os-desktop[data-theme="slate"] .window-titlebar { background: linear-gradient(90deg, #1c3e61, #4b779b 62%, #2b526f); }
+      .os-desktop[data-theme="slate"] .start-brand { background: #1c3e61; }
+      @media (max-width: 620px) {
+        .skills-summary { grid-template-columns: 1fr; }
+      }
+      .showcase-hero {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 16px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #777;
+      }
+      .showcase-avatar {
+        width: 80px;
+        height: 80px;
+        padding: 2px;
+        border: 1px solid #111;
+        border-radius: 0;
+        background: #eee;
+        box-shadow: none;
+      }
+      .showcase-avatar img { border-radius: 0; }
+      .showcase-role { margin: 7px 0 0; color: #111; }
+      .showcase-meta { gap: 6px; margin-top: 9px; }
+      .showcase-meta span,
+      .tag {
+        padding: 3px 6px;
+        border: 1px solid #888;
+        border-radius: 0;
+        background: #eee;
+        color: #111;
+        font-size: 11px;
+      }
+      .availability {
+        min-width: 145px;
+        padding: 10px;
+        border: 1px solid #777;
+        border-radius: 0;
+        background: #f0f0f0;
+        color: #111;
+        font-size: 11px;
+      }
+      .availability small { color: #333; }
+      .metric-grid { gap: 0; margin: 17px 0; }
+      .metric {
+        padding: 11px;
+        border: 1px solid #777;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+      }
+      .metric span, .metric small { color: #333; font-size: 11px; }
+      .metric strong {
+        color: #111;
+        font: 700 21px Georgia, "Times New Roman", serif;
+      }
+      .content-grid { gap: 18px; }
+      .content-card {
+        padding: 14px;
+        border: 1px solid #888;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+      }
+      .content-card header { border-bottom: 1px solid #aaa; }
+      .content-card header span { color: #333; font: 11px "Courier New", monospace; }
+      .terminal {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #777;
+        border-radius: 0;
+        background: #f5f5f5;
+        color: #111;
+        font: 14px/1.65 "Courier New", monospace;
+      }
+      .terminal b { color: #111; }
+      .contribution-grid { grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; }
+      .contribution-grid i { border-radius: 0; background: #eee; }
+      .contribution-grid i[data-level='1'] { background: #c7e8d0; }
+      .contribution-grid i[data-level='2'] { background: #83c697; }
+      .contribution-grid i[data-level='3'] { background: #43a86b; }
+      .contribution-grid i[data-level='4'] { background: #16783e; box-shadow: none; }
+      .grid-caption { color: #333; }
+      .project-grid { gap: 0; }
+      .project-card {
+        padding: 11px;
+        border: 1px solid #888;
+        border-radius: 0;
+        background: #fff;
+        color: #111;
+      }
+      .project-card:hover { border-color: #0000a8; box-shadow: none; transform: none; }
+      .project-card strong { color: #0000a8; text-decoration: underline; }
+      .project-card p { color: #111; font-size: 14px; }
+      .project-footer { color: #333; }
+      .language-label { color: #111; }
+      .language-track { border-radius: 0; background: #ddd; }
+      .contact-box { border: 1px solid #888; background: #f5f5f5; color: #111; }
+      .contact-links a {
+        padding: 5px 8px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #0000a8;
+        text-decoration: underline;
+      }
+      .contact-links a:hover { background: transparent; }
+      .os-taskbar {
+        height: 32px;
+        padding: 2px 4px;
+        border-top: 2px solid #fff;
+        background: #c0c0c0;
+        color: #111;
+        box-shadow: 0 -1px 0 #808080;
+      }
+      .start-button, .task-button {
+        height: 26px;
+        padding: 0 8px;
+        border: 2px outset #fff;
+        border-radius: 0;
+        background: #c0c0c0;
+        color: #111;
+        font: 700 12px Arial, sans-serif;
+      }
+      .start-button:hover, .task-button:hover, .task-button.active { background: #d7d7d7; border-color: #fff; }
+      .start-mark { width: 17px; height: 17px; border: 1px solid #222; border-radius: 0; background: linear-gradient(135deg, #16a8a6 0 50%, #5946b7 50%); color: #fff; font-size: 7px; }
+      .task-clock { color: #111; font: 12px "Courier New", monospace; }
+      .start-menu { bottom: 30px; left: 4px; border: 2px outset #fff; border-radius: 0; background: #c0c0c0; box-shadow: 5px 6px 0 rgba(0,0,0,.28); }
+      .start-brand { background: #242780; color: #fff; font-family: Arial, sans-serif; }
+      .start-items button { color: #111; }
+      .start-items button:hover { background: #0000a8; color: #fff; }
+      .reboot { background: #008080; color: #fff; }
+      @media (max-width: 820px) {
+        .os-shortcuts { top: 8px; left: 4px; width: 76px; gap: 4px; }
+        .desktop-shortcut small { font-size: 9px; }
+        .shortcut-icon { width: 32px; height: 32px; }
+        .os-window { width: calc(100% - 112px); height: calc(100% - 64px); min-width: 380px; }
+        .showcase-layout { grid-template-columns: 150px minmax(0, 1fr); }
+        .showcase-nav { padding: 23px 14px; }
+        .showcase-nav h2 { font-size: 20px; margin-bottom: 28px; }
+        .showcase-nav button { font-size: 15px; }
+        .showcase-page { padding: 23px 22px 36px; }
+      }
+      @media (max-width: 620px) {
+        .os-shortcuts { display: none; }
+        .os-desktop { min-width: 0; min-height: 0; }
+        .os-window { width: calc(100% - 12px); height: calc(100% - 45px); min-width: 0; }
+        .showcase-layout { grid-template-columns: 1fr; }
+        .showcase-nav { display: flex; gap: 13px; overflow-x: auto; padding: 10px; border-right: 0; border-bottom: 1px solid #aaa; }
+        .showcase-nav h2 { display: none; }
+        .showcase-nav button { min-width: max-content; margin: 0; font-size: 14px; }
+        .showcase-page { padding: 18px 15px 30px; }
+        .classic-home-links { gap: 14px; margin-top: 42px; }
+        .classic-home-links button { font-size: 15px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen-loading"><strong>Portfolio OS</strong>&nbsp; / loading GitHub signal…</div>
+    <script>
+      (() => {
+        const username = new URLSearchParams(window.location.search).get('username') || 'octocat';
+        const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const href = (value, fallback = '#') => /^https?:\/\//i.test(String(value || '')) ? escapeHtml(value) : fallback;
+        const compact = (value) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value) || 0);
+        const titleCase = (value) => String(value || '').replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+        const profileName = (profile) => profile.name || username;
+
+        function contributionMarkup(profile) {
+          const days = (profile.contributionCalendar?.weeks || []).slice(-26).flatMap((week) => week.contributionDays || []);
+          const maximum = Math.max(...days.map((day) => day.contributionCount || 0), 0);
+          return days.map((day) => {
+            const ratio = maximum ? day.contributionCount / maximum : 0;
+            const level = day.contributionCount ? (ratio >= .75 ? 4 : ratio >= .5 ? 3 : ratio >= .25 ? 2 : 1) : 0;
+            return `<i data-level="${level}" title="${escapeHtml(day.date)}: ${escapeHtml(day.contributionCount)} contributions"></i>`;
+          }).join('');
+        }
+
+        function languageMarkup(profile) {
+          const languages = (profile.languages || []).slice(0, 6);
+          if (!languages.length) return '<p>No language signal available yet.</p>';
+          return languages.map((language) => `<div class="language-row"><div class="language-label"><strong>${escapeHtml(language.name)}</strong><span>${Math.round(language.percentage || 0)}%</span></div><div class="language-track"><i style="width:${Math.max(4, Math.min(100, language.percentage || 0))}%;background:${escapeHtml(language.color || '#3184c6')}"></i></div></div>`).join('');
+        }
+
+        function projectMarkup(profile) {
+          const projects = (profile.pinnedRepos?.length ? profile.pinnedRepos : profile.featuredRepos || []).slice(0, 6);
+          if (!projects.length) return '<p>No public projects were found on this profile.</p>';
+          return projects.map((project) => `<a class="project-card" href="${href(project.url)}" target="_blank" rel="noreferrer"><strong>${escapeHtml(project.name)}</strong><p>${escapeHtml(project.description || 'A project from this GitHub profile.')}</p><div class="project-footer"><span>${escapeHtml(project.language || 'GitHub project')}</span><span>${compact(project.stars)} stars</span></div></a>`).join('');
+        }
+
+        function contactMarkup(profile) {
+          const links = [
+            `<a href="https://github.com/${encodeURIComponent(username)}" target="_blank" rel="noreferrer">GitHub</a>`,
+            profile.websiteUrl ? `<a href="${href(profile.websiteUrl)}" target="_blank" rel="noreferrer">Website</a>` : '',
+            profile.twitterUsername ? `<a href="https://twitter.com/${encodeURIComponent(profile.twitterUsername)}" target="_blank" rel="noreferrer">Social</a>` : '',
+          ].filter(Boolean).join('');
+          return `<div class="contact-box"><strong>Open a conversation about building something useful.</strong><p>This portfolio is connected to @${escapeHtml(username)}'s public GitHub profile.</p><div class="contact-links">${links}</div></div>`;
+        }
+
+        function pageMarkup(page, profile) {
+          const name = profileName(profile);
+          const bio = profile.bio || 'Building useful software in public.';
+          const bioRole = bio.split(/[|·]/)[0].trim();
+          const role = profile.company && !/^other$/i.test(profile.company.trim())
+            ? profile.company
+            : (bioRole || 'Software Engineer');
+          const location = profile.location || 'Public GitHub profile';
+          if (page === 'home') return `<div class="classic-home"><img class="classic-home-avatar" src="${href(profile.avatarUrl, `https://github.com/${encodeURIComponent(username)}.png`)}" alt="${escapeHtml(name)}"><div><h1>${escapeHtml(name)}</h1><h2>${escapeHtml(role)}</h2></div><div class="classic-home-links"><button data-page="about">ABOUT</button><button data-page="experience">EXPERIENCE</button><button data-page="projects">PROJECTS</button><button data-page="contact">CONTACT</button></div></div>`;
+          if (page === 'about') return `<div class="classic-document"><p class="showcase-kicker">about / profile.txt</p><h1>Welcome</h1><h3>I'm ${escapeHtml(name)}</h3><div class="text-block"><p>${escapeHtml(bio)}</p><p>Thanks for taking the time to explore this portfolio. It is assembled from the public GitHub profile for @${escapeHtml(username)} and keeps the original showcase spirit while making the content yours.</p></div><div class="resume-callout"><strong>Looking for my résumé?</strong><a href="https://github.com/${encodeURIComponent(username)}" target="_blank" rel="noreferrer">Open the GitHub profile</a></div><div class="text-block"><h3>About Me</h3><p>${escapeHtml(name)} is building in public from ${escapeHtml(location)}. The profile currently describes this work as ${escapeHtml(role)}.</p><p>Explore the sections on the left to see projects, experience, contribution activity, and ways to connect.</p></div></div>`;
+          if (page === 'experience') return `<div class="classic-document"><p class="showcase-kicker">experience / work.log</p><h1>Experience</h1><h3>${escapeHtml(role)}</h3><div class="text-block"><p>${escapeHtml(bio)}</p><div class="experience-entry"><strong>${escapeHtml(profile.company || 'Independent builder')}</strong><span>${escapeHtml(location)}</span><p>Public work, repositories, and contribution activity connected from GitHub.</p></div><div class="experience-entry"><strong>Open source profile</strong><span>${compact(profile.followers)} followers · ${compact(profile.totalRepos)} repositories</span><p>Selected projects and technical signals are available in the Projects and Activity sections.</p></div></div></div>`;
+          if (page === 'skills') return `<div class="classic-document"><p class="showcase-kicker">skills / stack.ini</p><h1>Tech Stack</h1><p>Languages detected from the public repositories connected to @${escapeHtml(username)}.</p><div class="skills-list">${languageMarkup(profile)}</div><div class="skills-summary"><div class="metric"><span>Languages</span><strong>${compact((profile.languages || []).length)}</strong><small>detected</small></div><div class="metric"><span>Repositories</span><strong>${compact(profile.totalRepos)}</strong><small>public work</small></div><div class="metric"><span>Stars</span><strong>${compact(profile.totalStars)}</strong><small>project signal</small></div></div></div>`;
+          if (page === 'projects') return `<div class="classic-document"><p class="showcase-kicker">projects / explorer</p><h1>Projects</h1><p>Repositories with the clearest signal from the public GitHub profile.</p><div class="project-grid">${projectMarkup(profile)}</div></div>`;
+          if (page === 'activity') return `<div class="classic-document"><p class="showcase-kicker">activity / signal.log</p><h1>Activity</h1><p>Recent public activity, translated into a portfolio-friendly signal.</p><article class="content-card"><header><h3>Contribution calendar</h3><span>live</span></header><div style="margin-top:14px" class="contribution-grid">${contributionMarkup(profile)}</div><div class="grid-caption"><span>Less</span><span>Contribution intensity</span><span>More</span></div></article><div class="metric-grid"><div class="metric"><span>Total contributions</span><strong>${compact(profile.totalContributions)}</strong><small>last year</small></div><div class="metric"><span>Current streak</span><strong>${compact(profile.streak?.current)}</strong><small>days</small></div><div class="metric"><span>Longest streak</span><strong>${compact(profile.streak?.longest)}</strong><small>days</small></div><div class="metric"><span>Stars</span><strong>${compact(profile.totalStars)}</strong><small>across repos</small></div></div></div>`;
+          if (page === 'contact') return `<div class="classic-document"><p class="showcase-kicker">contact / connect.exe</p><h1>Contact</h1><p>Find the best way to reach ${escapeHtml(name)} or explore the work behind this portfolio.</p>${contactMarkup(profile)}</div>`;
+          const appNames = { trail: 'Project Console', doom: 'Code Arcade', scrabble: 'Word Lab', henordle: 'Prototype Lab', credits: 'Credits' };
+          if (appNames[page]) return `<div class="classic-document classic-app"><p class="showcase-kicker">GitSkins Portfolio OS / application</p><h1>${appNames[page]}</h1><p>This original desktop shortcut is preserved as part of the reference-style experience. Portfolio content remains connected to @${escapeHtml(username)}.</p><div class="terminal"><b>guest@github</b>:~$ open ${page}<br>Application ready.<br><b>guest@github</b>:~$ _</div></div>`;
+          return `<div class="classic-document"><p class="showcase-kicker">public GitHub profile / ${escapeHtml(username)}</p><h1>${escapeHtml(name)}</h1><p>${escapeHtml(bio)}</p></div>`;
+        }
+
+        function render(profile) {
+          const name = profileName(profile);
+          document.title = `${name} · Portfolio OS`;
+          document.body.innerHTML = `<div class="os-desktop" id="os-desktop" data-theme="aqua"><div class="os-glow"></div><div class="os-shortcuts"><button class="desktop-shortcut" data-app="showcase"><span class="shortcut-icon">GS</span><small>My Showcase</small></button><button class="desktop-shortcut" data-app="trail"><span class="shortcut-icon">OT</span><small>The Oregon Trail</small></button><button class="desktop-shortcut" data-app="doom"><span class="shortcut-icon">DOOM</span><small>Doom</small></button><button class="desktop-shortcut" data-app="scrabble"><span class="shortcut-icon">ABC</span><small>Scrabble</small></button><button class="desktop-shortcut" data-app="henordle"><span class="shortcut-icon">H</span><small>Henordle</small></button><button class="desktop-shortcut" data-app="credits"><span class="shortcut-icon">i</span><small>Credits</small></button></div><section class="os-window" id="portfolio-window"><div class="window-titlebar" data-drag-handle><span class="window-icon">GS</span><strong>${escapeHtml(name)} — Showcase 2022</strong><div class="window-controls"><button class="window-control" data-action="minimize" aria-label="Minimize">−</button><button class="window-control" data-action="maximize" aria-label="Maximize">□</button><button class="window-control close" data-action="close" aria-label="Close">×</button></div></div><div class="window-content"><div class="showcase-layout home-layout" id="showcase-layout"><nav class="showcase-nav"><h2>${escapeHtml(name)}<br><small>Showcase '22</small></h2><button data-page="home" class="active">HOME</button><button data-page="about">ABOUT</button><button data-page="experience">EXPERIENCE</button><button data-page="skills">SKILLS</button><button data-page="projects">PROJECTS</button><button data-page="activity">ACTIVITY</button><button data-page="contact">CONTACT</button></nav><main class="showcase-page" id="showcase-page">${pageMarkup('home', profile)}</main></div></div><div class="window-status"><span>© GitSkins Portfolio OS</span><span>Connected to @${escapeHtml(username)}</span><span>Showcase / v1</span></div></section><div class="start-menu" id="start-menu"><div class="start-brand">GitSkins OS</div><div class="start-items"><button data-app="showcase">Open My Showcase</button><button data-app="projects">Open Projects</button><button class="theme-choice" data-action="theme" data-theme="aqua"><span class="theme-dot aqua"></span>Aqua desktop</button><button class="theme-choice" data-action="theme" data-theme="lavender"><span class="theme-dot lavender"></span>Lavender desktop</button><button class="theme-choice" data-action="theme" data-theme="slate"><span class="theme-dot slate"></span>Slate desktop</button><button data-action="reboot">Restart desktop</button></div></div><div class="os-taskbar"><button class="start-button" data-action="start"><span class="start-mark">GS</span>Start</button><div class="task-tabs"><button class="task-button active" data-action="restore">My Showcase</button></div><span class="task-clock" id="task-clock"></span></div></div>`;
+          const neutralShortcuts = {
+            trail: ['PC', 'Project Console'],
+            doom: ['CA', 'Code Arcade'],
+            scrabble: ['WL', 'Word Lab'],
+            henordle: ['PL', 'Prototype Lab'],
+          };
+          for (const [app, [icon, label]] of Object.entries(neutralShortcuts)) {
+            const shortcut = document.querySelector(`[data-app="${app}"]`);
+            shortcut?.querySelector('.shortcut-icon')?.replaceChildren(icon);
+            shortcut?.querySelector('small')?.replaceChildren(label);
+          }
+          bindInteractions(profile);
+          updateClock();
+        }
+
+        function bindInteractions(profile) {
+          const desktop = document.getElementById('os-desktop');
+          const windowEl = document.getElementById('portfolio-window');
+          const pageEl = document.getElementById('showcase-page');
+          const layoutEl = document.getElementById('showcase-layout');
+          const startMenu = document.getElementById('start-menu');
+          let activePage = 'home';
+          let hidden = false;
+          let dragging = false;
+          let dragOffset = { x: 0, y: 0 };
+
+          const openApp = (page) => {
+            hidden = false;
+            windowEl.classList.remove('is-hidden');
+            activePage = page === 'showcase' ? 'home' : page;
+            pageEl.innerHTML = pageMarkup(activePage, profile);
+            const isDesktopApp = !['home', 'about', 'experience', 'skills', 'projects', 'activity', 'contact'].includes(activePage);
+            layoutEl.classList.toggle('home-layout', activePage === 'home' || isDesktopApp);
+            document.querySelectorAll('[data-page]').forEach((button) => button.classList.toggle('active', button.dataset.page === activePage));
+            startMenu.classList.remove('open');
+          };
+
+          desktop.addEventListener('click', (event) => {
+            const target = event.target.closest('[data-app], [data-page], [data-action]');
+            if (!target) return;
+            if (target.dataset.app) openApp(target.dataset.app);
+            if (target.dataset.page) openApp(target.dataset.page);
+            if (target.dataset.action === 'start') startMenu.classList.toggle('open');
+            if (target.dataset.action === 'theme') { desktop.dataset.theme = target.dataset.theme || 'aqua'; startMenu.classList.remove('open'); }
+            if (target.dataset.action === 'restore') { hidden = false; windowEl.classList.remove('is-hidden'); startMenu.classList.remove('open'); }
+            if (target.dataset.action === 'minimize') { hidden = true; windowEl.classList.add('is-hidden'); }
+            if (target.dataset.action === 'close') { hidden = true; windowEl.classList.add('is-hidden'); }
+            if (target.dataset.action === 'maximize') windowEl.classList.toggle('is-maximized');
+            if (target.dataset.action === 'reboot') {
+              startMenu.classList.remove('open');
+              desktop.insertAdjacentHTML('beforeend', '<div class="reboot">Restarting GitSkins Portfolio OS…</div>');
+              setTimeout(() => window.location.reload(), 1100);
+            }
+          });
+
+          windowEl.addEventListener('mousedown', () => { windowEl.style.zIndex = '50'; });
+          const handle = windowEl.querySelector('[data-drag-handle]');
+          handle.addEventListener('mousedown', (event) => {
+            if (event.target.closest('button') || windowEl.classList.contains('is-maximized')) return;
+            dragging = true;
+            const rect = windowEl.getBoundingClientRect();
+            dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            event.preventDefault();
+          });
+          window.addEventListener('mousemove', (event) => {
+            if (!dragging) return;
+            windowEl.style.left = `${Math.max(0, Math.min(window.innerWidth - 80, event.clientX - dragOffset.x))}px`;
+            windowEl.style.top = `${Math.max(0, Math.min(window.innerHeight - 100, event.clientY - dragOffset.y))}px`;
+            windowEl.style.transform = 'none';
+          });
+          window.addEventListener('mouseup', () => { dragging = false; });
+        }
+
+        function updateClock() {
+          const clock = document.getElementById('task-clock');
+          if (!clock) return;
+          clock.textContent = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date());
+          setTimeout(updateClock, 5000);
+        }
+
+        (async () => {
+          try {
+            const response = await fetch(`/api/portfolio-template/portfolio-os?username=${encodeURIComponent(username)}`, { credentials: 'omit' });
+            const data = await response.json();
+            if (!response.ok || !data.profile) throw new Error(data.error || 'Unable to load GitHub data.');
+            render(data.profile);
+          } catch (error) {
+            const loading = document.createElement('div');
+            loading.className = 'screen-loading';
+            const errorBox = document.createElement('div');
+            errorBox.className = 'screen-error';
+            errorBox.textContent = error instanceof Error ? error.message : 'Unable to load GitHub data.';
+            loading.appendChild(errorBox);
+            document.body.replaceChildren(loading);
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>
