@@ -1,0 +1,344 @@
+:root {
+  color-scheme: dark;
+  --ink: #fff;
+  --panel: #000;
+  --mono: 'Courier New', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: var(--mono);
+}
+
+/* ---------- 3D layers ---------- */
+#css,
+#webgl {
+  position: fixed;
+  inset: 0;
+}
+
+#css {
+  z-index: 1;
+}
+
+#webgl {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#webgl canvas {
+  display: block;
+}
+
+body.freecam #webgl {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+#computer-screen {
+  border: 0;
+  padding: 32px;
+  background: #0b1414;
+  display: block;
+}
+
+/* Subtle CRT wobble on the live screen */
+.jitter {
+  animation: jitter 7s infinite steps(1);
+}
+
+@keyframes jitter {
+  0%, 100% { transform: translate(0, 0); }
+  42% { transform: translate(0.4px, 0); }
+  43% { transform: translate(0, 0); }
+  77% { transform: translate(-0.3px, 0.2px); }
+  78% { transform: translate(0, 0); }
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  top: 96px;
+  left: 64px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 360px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.3;
+  animation: hud-in 600ms ease backwards;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hud {
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.hud.is-away {
+  opacity: 0;
+  transform: translateX(-12px);
+  pointer-events: none;
+}
+
+.hud > * {
+  background: var(--panel);
+}
+
+.hud-name {
+  padding: 6px 20px;
+  font-size: 20px;
+}
+
+.hud-bio {
+  padding: 8px 20px;
+  text-align: center;
+}
+
+.hud-bio:empty {
+  display: none;
+}
+
+.hud-row {
+  display: flex;
+  gap: 6px;
+  background: none;
+}
+
+.hud-clock {
+  background: var(--panel);
+  padding: 6px 20px;
+  min-width: 170px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-btn {
+  width: 40px;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.hud-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hud-btn:hover,
+.hud-btn[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+
+.hud-btn .cross {
+  display: none;
+}
+
+.hud-btn.is-muted .cross {
+  display: block;
+}
+
+.hud-btn.is-muted .wave {
+  display: none;
+}
+
+.hud-btn:focus-visible,
+.bios-start:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@keyframes hud-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- hints ---------- */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 6px 14px;
+  background: #000;
+  color: #fff;
+  font-size: 15px;
+  pointer-events: none;
+  animation: blink 1.6s steps(2) infinite;
+}
+
+/* "Back to desk" button, shown while zoomed into the monitor */
+.leave-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 0;
+  background: #000;
+  color: #fff;
+  font: 14px var(--mono);
+  cursor: pointer;
+}
+
+.leave-btn[hidden] {
+  display: none;
+}
+
+.leave-btn:hover,
+.leave-btn:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+
+.leave-btn kbd {
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  font: 11px var(--mono);
+  opacity: 0.7;
+}
+
+.hint-small {
+  bottom: 16px;
+  font-size: 12px;
+  opacity: 0.75;
+  animation: none;
+}
+
+.hint[hidden] {
+  display: none;
+}
+
+@keyframes blink {
+  50% { opacity: 0.55; }
+}
+
+/* ---------- BIOS / loader ---------- */
+.bios {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  color: #c8c8c8;
+  font-size: 14px;
+  line-height: 1.5;
+  display: grid;
+  place-items: center;
+  transition: opacity 900ms ease;
+}
+
+.bios.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bios-log {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  right: 28px;
+  white-space: pre-wrap;
+  max-height: calc(100% - 48px);
+  overflow: hidden;
+}
+
+.bios-log .ok {
+  color: #7ee787;
+}
+
+.bios-log .dim {
+  color: #777;
+}
+
+.bios-box {
+  position: relative;
+  border: 4px solid #fff;
+  background: #000;
+  padding: 22px 34px 26px;
+  color: #fff;
+  font-size: 15px;
+  text-align: left;
+}
+
+.bios-box[hidden] {
+  display: none;
+}
+
+.bios-box p {
+  margin: 0;
+}
+
+.bios-start {
+  display: block;
+  margin: 16px auto 0;
+  padding: 6px 12px;
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bios-start:hover {
+  background: #fff;
+  color: #000;
+}
+
+.caret {
+  animation: blink 1s steps(2) infinite;
+}
+
+/* ---------- phones ---------- */
+#mobile-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  border: 0;
+  z-index: 5;
+  background: #0b1414;
+}
+
+#mobile-screen[hidden] {
+  display: none;
+}
+
+@media (max-width: 740px) {
+  .hud {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jitter,
+  .hint,
+  .caret {
+    animation: none;
+  }
+}
