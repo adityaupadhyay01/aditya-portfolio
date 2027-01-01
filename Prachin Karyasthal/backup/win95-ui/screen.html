@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio OS</title>
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="stylesheet" href="css/screen.css" />
+    <script type="module" src="js/screen.js"></script>
+  </head>
+  <body>
+    <div id="os" class="os">
+      <!-- Desktop wallpaper: "Pixel night" pixel-art scene (pure SVG, no image files).
+           320x200 grid, anchored to the bottom so the hills always sit just above the taskbar. -->
+      <div class="wallpaper" aria-hidden="true">
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+          <!-- sky -->
+          <rect width="320" height="200" fill="#0b1531" />
+          <rect y="44" width="320" height="40" fill="#0f1b3d" />
+          <rect y="84" width="320" height="40" fill="#16275a" />
+          <rect y="124" width="320" height="30" fill="#1c3170" />
+          <!-- stars (some twinkle) -->
+          <g fill="#ffffff">
+            <rect x="18" y="14" width="2" height="2" class="twinkle" />
+            <rect x="52" y="38" width="2" height="2" />
+            <rect x="84" y="10" width="2" height="2" class="twinkle t2" />
+            <rect x="118" y="30" width="2" height="2" />
+            <rect x="150" y="16" width="2" height="2" class="twinkle t3" />
+            <rect x="176" y="52" width="2" height="2" />
+            <rect x="204" y="8" width="2" height="2" />
+            <rect x="282" y="20" width="2" height="2" class="twinkle t2" />
+            <rect x="300" y="56" width="2" height="2" />
+            <rect x="34" y="70" width="2" height="2" class="twinkle t3" />
+            <rect x="96" y="64" width="2" height="2" />
+            <rect x="226" y="72" width="2" height="2" class="twinkle" />
+            <rect x="262" y="90" width="2" height="2" />
+            <rect x="140" y="92" width="2" height="2" />
+          </g>
+          <g fill="#9fb0e0">
+            <rect x="66" y="24" width="1" height="1" />
+            <rect x="132" y="48" width="1" height="1" />
+            <rect x="190" y="30" width="1" height="1" />
+            <rect x="244" y="50" width="1" height="1" />
+            <rect x="310" y="36" width="1" height="1" />
+            <rect x="12" y="98" width="1" height="1" />
+            <rect x="74" y="108" width="1" height="1" />
+            <rect x="200" y="104" width="1" height="1" />
+          </g>
+          <!-- pixel moon (shifted so it stays fully visible and below the icons on phones) -->
+          <g class="moon" transform="translate(-14 32)">
+          <rect x="190" y="20" width="22" height="22" fill="#ffe28a" />
+          <rect x="188" y="24" width="2" height="14" fill="#ffe28a" />
+          <rect x="212" y="24" width="2" height="14" fill="#ffe28a" />
+          <rect x="194" y="18" width="14" height="2" fill="#ffe28a" />
+          <rect x="194" y="42" width="14" height="2" fill="#ffe28a" />
+          <rect x="200" y="20" width="12" height="8" fill="#e8c766" />
+          <rect x="194" y="30" width="4" height="4" fill="#f2d273" />
+          <rect x="204" y="34" width="3" height="3" fill="#f2d273" />
+          </g>
+          <!-- back hills -->
+          <path d="M0 152 h32 v-13 h32 v-10 h40 v13 h32 v-19 h48 v16 h40 v-10 h48 v13 h48 v-6 V200 H0Z" fill="#2f8f5b" />
+          <!-- pixel pine trees -->
+          <g fill="#1b5e3a">
+            <rect x="72" y="125" width="2" height="4" fill="#5b3a1e" />
+            <rect x="69" y="121" width="8" height="4" />
+            <rect x="70" y="117" width="6" height="4" />
+            <rect x="72" y="113" width="2" height="4" />
+            <rect x="243" y="125" width="2" height="4" fill="#5b3a1e" />
+            <rect x="240" y="121" width="8" height="4" />
+            <rect x="241" y="117" width="6" height="4" />
+            <rect x="243" y="113" width="2" height="4" />
+            <rect x="290" y="138" width="2" height="4" fill="#5b3a1e" />
+            <rect x="287" y="134" width="8" height="4" />
+            <rect x="288" y="130" width="6" height="4" />
+            <rect x="290" y="126" width="2" height="4" />
+          </g>
+          <!-- front hills -->
+          <path d="M0 176 h48 v-10 h64 v6 h80 v-13 h64 v10 h64 V200 H0Z" fill="#1f6b43" />
+          <!-- game controller resting on the hill -->
+          <rect x="138" y="160" width="40" height="12" fill="#e8e8e8" />
+          <rect x="136" y="162" width="2" height="9" fill="#e8e8e8" />
+          <rect x="178" y="162" width="2" height="9" fill="#e8e8e8" />
+          <rect x="138" y="171" width="40" height="1" fill="#b9b9b9" />
+          <rect x="143" y="165" width="9" height="3" fill="#2b2b2b" />
+          <rect x="146" y="162" width="3" height="9" fill="#2b2b2b" />
+          <rect x="155" y="166" width="4" height="2" fill="#8a8a8a" />
+          <rect x="160" y="166" width="4" height="2" fill="#8a8a8a" />
+          <rect x="167" y="163" width="3" height="3" fill="#e24b4a" />
+          <rect x="172" y="166" width="3" height="3" fill="#378add" />
+        </svg>
+      </div>
+
+      <div class="boot" data-boot>
+        <div class="boot-logo">Portfolio<span>OS</span></div>
+        <div class="boot-bar"><span></span></div>
+        <div class="boot-text" data-boot-text>Starting up…</div>
+      </div>
+
+      <main class="desktop" data-desktop hidden>
+        <ul class="icons" data-icons aria-label="Desktop"></ul>
+        <div class="windows" data-windows></div>
+      </main>
+
+      <nav class="start-menu" data-start-menu hidden aria-label="Start menu">
+        <div class="start-side"><span>Portfolio<b>OS</b></span></div>
+        <ul data-start-list></ul>
+      </nav>
+
+      <footer class="taskbar" data-taskbar hidden>
+        <button class="start-btn" type="button" data-start-btn aria-haspopup="true" aria-expanded="false">
+          <span class="start-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Start
+        </button>
+        <div class="tasks" data-tasks></div>
+        <div class="tray"><span class="tray-links" data-tray-links></span><span data-tray-user></span><span data-tray-clock></span></div>
+      </footer>
+
+      <div class="shutdown" data-shutdown hidden>
+        <p>It's now safe to turn off<br />your computer.</p>
+        <button type="button" data-restart>Click to restart</button>
+      </div>
+    </div>
+  </body>
+</html>
